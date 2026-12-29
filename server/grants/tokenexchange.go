@@ -273,6 +273,11 @@ func (g *tokenExchange) connectorSubject(ctx context.Context, req *Request, clie
 		if !audienceContains(claims["aud"], client.ID) {
 			return nil, invalidRequest("subject token audience does not include this client")
 		}
+		if scope, ok := claims["scope"]; ok {
+			if _, isString := scope.(string); !isString {
+				return nil, invalidRequest("invalid subject_token")
+			}
+		}
 		s.claims = claims
 	default:
 		s.claims = map[string]any{}
